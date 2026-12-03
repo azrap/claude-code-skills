@@ -49,6 +49,17 @@ Use this format when opening a PR, writing its description, or summarizing an ex
   Keep an existing Stack section when GitHub later moves the base to the default
   branch. When the stack changes, update the Stack section of the other PRs in the
   stack too, and nothing else in them. Omit the section for a PR that is not stacked.
+- When the PR changes the database schema, add `### Database changes` directly before
+  `### Changed file tree`. A schema change is a new, changed, or removed collection,
+  table, or field, or a new writer of one. Show it as a nested tree: collection,
+  document, subcollection, fields.
+  - Give each field its type. Mark each changed part `NEW`, `CHANGED`, or `REMOVED`, with
+    a short plain note. On a changed record, mark the other fields this PR writes `same`.
+  - For a field with fixed values, list each value the code saves and what it means.
+  - Take the fields from the code that saves them, and check them against the schema docs.
+  - End with one line: fields renamed or removed, and whether existing records need a
+    migration.
+  - Never use a real ID, email, or value. Omit the section when the schema does not change.
 - Add `### Changed file tree` with changed production and documentation paths only.
   Do not include test files or package marker files.
 - Add separate `### Review order` bullets for significant production files: entry
@@ -80,6 +91,30 @@ Use this format when opening a PR, writing its description, or summarizing an ex
 3. [link to the PR above] — [state]
 
 These PRs merge from the bottom up. To undo one, first revert each PR above it, top first.
+
+### Database changes
+
+[Made-up example. Replace it with this PR's changes.]
+
+```text
+order_events                             NEW collection
+└── {eventId}                            one record per payment event
+    ├── state: string                    "done" = everything finished, the order matches the payment
+    │                                    "unmatched" = no order with that ID, a person must check
+    ├── eventType: string                e.g. "order.paid"
+    ├── createdAt: timestamp             first save
+    └── expireAt: timestamp              first save + 30 days, then deleted automatically
+
+customers
+└── {customerId}                         no change (we only check that it exists)
+    └── orders
+        └── {orderId}                    CHANGED: the backend now saves this record too
+            ├── paidAt: timestamp|null   NEW: when the payment finished
+            ├── total: number            CHANGED: now in cents
+            └── status: string           same
+```
+
+No field is renamed or removed. Existing orders need a migration: `total` changes to cents.
 
 ### Changed file tree
 
@@ -139,7 +174,7 @@ before/after implementation narration, test-file lists, package marker files, an
 - Omit self-review fixes entirely. Do not describe fixes made while implementing
   or reviewing this PR's new code.
 - **Be concise**: Focus on WHAT changed, and WHY it changed, not HOW (code details)
-- **No internal names**: Don't name constants, env vars, or internal function args in the summary — describe behavior, not implementation
+- **No internal names**: Don't name constants, env vars, or internal function args in the summary — describe behavior, not implementation. Database field names are the exception: show them in Database changes
 - **Highlight key files**: Only mention files with significant changes
 - **Show the changed structure**: Include a production-and-docs file tree before
   the review-order bullets; omit tests and package marker files
@@ -158,6 +193,8 @@ before/after implementation narration, test-file lists, package marker files, an
       marks this PR, and gives the merge and undo order. Other PRs have no Stack section.
 - [ ] Each added or changed HTTP endpoint has its method and full path stated.
 - [ ] Caller permissions, saved data, and inactive or deferred work match the code.
+- [ ] A PR that changes the database schema has a Database changes tree that matches the
+      code that saves the fields. Other PRs have no Database changes section.
 - [ ] A changed-file tree shows production and documentation paths only; test and
       package marker files are omitted.
 - [ ] Separate bullets describe significant production files in reviewer order,
