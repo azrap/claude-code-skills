@@ -54,7 +54,8 @@ Use this format when opening a PR, writing its description, or summarizing an ex
   table, or field, or a new writer of one. Show it as a nested tree: collection,
   document, subcollection, fields.
   - Give each field its type. Mark each changed part `NEW`, `CHANGED`, or `REMOVED`, with
-    a short plain note. On a changed record, mark the other fields this PR writes `same`.
+    a short plain note. For a changed part, say what it was and what it is now. On a
+    changed record, mark the other fields this PR writes `same`.
   - For a field with fixed values, list each value the code saves and what it means.
   - Take the fields from the code that saves them, and check them against the schema docs.
   - End with one line: fields renamed or removed, and whether existing records need a
@@ -108,9 +109,9 @@ order_events                             NEW collection
 customers
 └── {customerId}                         no change (we only check that it exists)
     └── orders
-        └── {orderId}                    CHANGED: the backend now saves this record too
+        └── {orderId}                    CHANGED: was saved only by the shop, now by the backend too
             ├── paidAt: timestamp|null   NEW: when the payment finished
-            ├── total: number            CHANGED: now in cents
+            ├── total: number            CHANGED: was dollars, now cents
             └── status: string           same
 ```
 
