@@ -63,10 +63,34 @@ Use this format when opening a PR, writing its description, or summarizing an ex
   - Never use a real ID, email, or value. Omit the section when the schema does not change.
 - Add `### Changed file tree` with changed production and documentation paths only.
   Do not include test files or package marker files.
-- Add separate `### Review order` bullets for significant production files: entry
-  point or orchestrator first, then the files it calls in execution order, then
-  shared dependencies. Use a GitHub task checkbox with exactly one file and one
-  concise sentence per bullet, so the reviewer can save their progress.
+- Add `### Review order` with two groups of significant production files. Use a GitHub
+  task checkbox with exactly one file and one concise sentence per bullet, so the
+  reviewer can save their progress.
+  - **Read first**: the most important files, usually 3 to 6, in the order to read them.
+    Start with the file that makes the main decisions, then the key model files, then
+    the files it calls. For a long file, name the functions to read. Always include:
+    - key model files: what callers send and get back, and what we save
+    - any file with a change that is hard to change later (list below)
+  - **Then skim**: the other significant files, in execution order, then shared
+    dependencies.
+- In the Read first group, add `Hard to change later:` and a short reason to each file
+  with one of these. Say what breaks or who must act if we change it after release:
+  - What other apps rely on: paths, request and response fields, error codes.
+  - Saved data: collections, field names and types, fixed values, record IDs, and who
+    writes them.
+  - Names that live outside our code: labels we put on a provider's records, price
+    lookup names, event names, secret names, and log names that alerts use.
+  - Access: who can call it, whose data they see, and what can block a member.
+  - Money: where the price comes from, discounts, refunds, and protection against
+    double charges.
+  - Actions we cannot undo: deletes, data migrations, payments, and sent messages.
+  - Duplicates and order: what happens when a request or event arrives twice, late, or
+    at the same time as another.
+  - Patterns others will copy: a shared helper, a new folder layout, or an exception to
+    a CI rule.
+  - Outside commitments: a new provider or dependency, a pinned API version, or member
+    data sent to or kept by another company.
+  - Work left for people: a step staff must do by hand, or a setting that never expires.
 - When `.context/critical-choices.md` has logged choices, add `### Critical choices`
   before `### Docs`: one GitHub task checkbox per logged line, in plain words, with
   what was decided, why, and what it costs if wrong, so the reviewer can check off
@@ -127,8 +151,16 @@ No field is renamed or removed. Existing orders need a migration: `total` change
 
 ### Review order
 
-- [ ] `[entry-point file]` — [What starts or coordinates the flow.]
-- [ ] `[next production file]` — [What it does next.]
+**Read first**
+
+- [ ] `[main decision file]` — [What it decides.] Hard to change later: [what, and why.]
+- [ ] `[key model file]` — [What callers send and get back, or what we save.] Hard to
+  change later: [who relies on it.]
+- [ ] `[next important file]` — [What it does next.]
+
+**Then skim**
+
+- [ ] `[other production file]` — [What it does.]
 - [ ] `[shared dependency]` — [What shared behavior it provides.]
 
 ### [Important behavior, if it needs explanation]
@@ -158,7 +190,7 @@ backend revision, ruleset, or test cost only when they clarify what was verified
 | [Behavior or failure exercised] | [What the verifier actually saw or independently read.] |
 ```
 
-Keep one sentence per production file or behavior. Leave out internal argument names,
+Keep one sentence per production file or behavior, plus the `Hard to change later:` note. Leave out internal argument names,
 before/after implementation narration, test-file lists, package marker files, and stats.
 
 ## Guidelines
@@ -198,8 +230,11 @@ before/after implementation narration, test-file lists, package marker files, an
       code that saves the fields. Other PRs have no Database changes section.
 - [ ] A changed-file tree shows production and documentation paths only; test and
       package marker files are omitted.
-- [ ] Separate bullets describe significant production files in reviewer order,
-      using a task checkbox with exactly one file and one concise sentence per bullet.
+- [ ] Review order has a Read first group and a Then skim group, with a task checkbox,
+      exactly one file, and one concise sentence per bullet.
+- [ ] Read first includes the key model files and every file with a change that is hard
+      to change later. Each of those says what is hard to change and why, checked
+      against the diff and the full list of types in Format.
 - [ ] Critical choices lists every logged choice from `.context/critical-choices.md`
       as a task checkbox with its reason and its cost if wrong, or is absent when
       none is logged.
