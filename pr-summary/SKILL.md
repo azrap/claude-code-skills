@@ -67,10 +67,15 @@ Use this format when opening a PR, writing its description, or summarizing an ex
   task checkbox with exactly one file and one concise sentence per bullet, so the
   reviewer can save their progress.
   - **Read first**: the most important files, usually 3 to 6, in the order to read them.
-    Start with the file that makes the main decisions, then the key model files, then
-    the files it calls. For a long file, name the functions to read. Always include:
+    Start with what goes in and out: the key model files, then the routes or other entry
+    points. Then the file that makes the main decisions, then the files it calls, in the
+    order it calls them. Put CI rule exceptions last. For a long file, name the functions
+    to read. Always include:
     - key model files: what callers send and get back, and what we save
     - any file with a change that is hard to change later (list below)
+  - Above the Read first bullets, when it has more than 3 files, add one `Short on time?`
+    line: the 2 or 3 files where a mistake does the most harm, worst first, and what
+    that harm is. This line is by risk; the bullets are by reading order.
   - **Then skim**: the other significant files, in execution order, then shared
     dependencies.
 - In the Read first group, add `Hard to change later:` and a short reason to each file
@@ -153,9 +158,13 @@ No field is renamed or removed. Existing orders need a migration: `total` change
 
 **Read first**
 
-- [ ] `[main decision file]` — [What it decides.] Hard to change later: [what, and why.]
+Short on time? Read `[riskiest file]`, then `[next riskiest file]`. Mistakes there can
+[the harm].
+
 - [ ] `[key model file]` — [What callers send and get back, or what we save.] Hard to
   change later: [who relies on it.]
+- [ ] `[routes or entry point file]` — [Who can call it and what it starts.]
+- [ ] `[main decision file]` — [What it decides.] Hard to change later: [what, and why.]
 - [ ] `[next important file]` — [What it does next.]
 
 **Then skim**
@@ -232,6 +241,8 @@ before/after implementation narration, test-file lists, package marker files, an
       package marker files are omitted.
 - [ ] Review order has a Read first group and a Then skim group, with a task checkbox,
       exactly one file, and one concise sentence per bullet.
+- [ ] Read first goes models, entry points, main decisions, then the files they call. With
+      more than 3 files, a `Short on time?` line names the riskiest 2 or 3 and the harm.
 - [ ] Read first includes the key model files and every file with a change that is hard
       to change later. Each of those says what is hard to change and why, checked
       against the diff and the full list of types in Format.
