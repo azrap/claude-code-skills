@@ -63,9 +63,9 @@ Use this format when opening a PR, writing its description, or summarizing an ex
   - Never use a real ID, email, or value. Omit the section when the schema does not change.
 - Add `### Changed file tree` with changed production and documentation paths only.
   Do not include test files or package marker files.
-- Add `### Review order` with two groups of significant production files. Use a GitHub
-  task checkbox with exactly one file and one concise sentence per bullet, so the
-  reviewer can save their progress.
+- Add `### Review order` with three groups of significant files. Use a GitHub task
+  checkbox with exactly one file and one concise sentence per bullet, so the reviewer
+  can save their progress. Omit the Must review group when no such file changed.
   - **Read first**: the most important files, usually 3 to 6, in the order to read them.
     Start with what goes in and out: the key model files, then the routes or other entry
     points. Then the file that makes the main decisions, then the files it calls, in the
@@ -76,8 +76,20 @@ Use this format when opening a PR, writing its description, or summarizing an ex
   - Above the Read first bullets, when it has more than 3 files, add one `Short on time?`
     line: the 2 or 3 files where a mistake does the most harm, worst first, and what
     that harm is. This line is by risk; the bullets are by reading order.
-  - **Then skim**: the other significant files, in execution order, then shared
-    dependencies.
+  - **Must review: rules and docs we decide from**: every changed file that steers later
+    work, for people or agents. A wrong line there is repeated in every later PR.
+    - Always include: skills, `CLAUDE.md`, `AGENTS.md`, and other agent rules; plans,
+      PRDs, and specs; architecture, ownership, and code convention docs; database
+      schema docs; and runbooks. Include any other `.md` file that we make decisions from.
+    - For each file, say each rule, decision, or fact that changed: what it was, what it
+      is now, and what later work it steers. One change per sub-bullet when there are
+      several. Mark a decision the reviewer already made as `(already decided)`, only
+      when the choices log or the doc records it.
+    - Put the file with the widest effect first.
+    - A file with only wording, link, or format changes, or a generated file, goes in
+      `### Docs` instead. Read its diff to be sure.
+  - **Then skim**: the other significant production files, in execution order, then
+    shared dependencies.
 - In the Read first group, add `Hard to change later:` and a short reason to each file
   with one of these. Say what breaks or who must act if we change it after release:
   - What other apps rely on: paths, request and response fields, error codes.
@@ -101,7 +113,8 @@ Use this format when opening a PR, writing its description, or summarizing an ex
   what was decided, why, and what it costs if wrong, so the reviewer can check off
   each one. List every logged choice and add none.
   Omit the section when the file does not exist or is empty.
-- Put documentation changes in their own `### Docs` section.
+- Put the other documentation changes in their own `### Docs` section. Do not repeat a
+  file from the Must review group. Omit the section when no file is left.
 - End with `## Test plan`. Describe covered behavior and recorded results without
   listing individual test files. When independent verification was performed, preserve
   or add the evidence block below inside the test plan. If verification was requested
@@ -167,6 +180,11 @@ Short on time? Read `[riskiest file]`, then `[next riskiest file]`. Mistakes the
 - [ ] `[main decision file]` — [What it decides.] Hard to change later: [what, and why.]
 - [ ] `[next important file]` — [What it does next.]
 
+**Must review: rules and docs we decide from**
+
+- [ ] `[skill, CLAUDE.md, plan, or other key doc]` — [The rule or decision that changed.]
+  Was: [old rule, or "no rule"]. Now: [new rule]. Steers: [what later work follows it.]
+
 **Then skim**
 
 - [ ] `[other production file]` — [What it does.]
@@ -199,7 +217,8 @@ backend revision, ruleset, or test cost only when they clarify what was verified
 | [Behavior or failure exercised] | [What the verifier actually saw or independently read.] |
 ```
 
-Keep one sentence per production file or behavior, plus the `Hard to change later:` note. Leave out internal argument names,
+Keep one sentence per production file or behavior, plus the `Hard to change later:` note
+and the Must review details. Leave out internal argument names,
 before/after implementation narration, test-file lists, package marker files, and stats.
 
 ## Guidelines
@@ -241,6 +260,10 @@ before/after implementation narration, test-file lists, package marker files, an
       package marker files are omitted.
 - [ ] Review order has a Read first group and a Then skim group, with a task checkbox,
       exactly one file, and one concise sentence per bullet.
+- [ ] Every changed skill, agent rule, plan, spec, convention, schema doc, and runbook is
+      in the Must review group, with what each rule was, what it is now, and what it
+      steers. Only wording, link, format, and generated changes are left in Docs. Checked
+      against the full list of changed files that are not code.
 - [ ] Read first goes models, entry points, main decisions, then the files they call. With
       more than 3 files, a `Short on time?` line names the riskiest 2 or 3 and the harm.
 - [ ] Read first includes the key model files and every file with a change that is hard
@@ -249,7 +272,7 @@ before/after implementation narration, test-file lists, package marker files, an
 - [ ] Critical choices lists every logged choice from `.context/critical-choices.md`
       as a task checkbox with its reason and its cost if wrong, or is absent when
       none is logged.
-- [ ] Documentation changes have their own section.
+- [ ] Other documentation changes have their own section, with no file listed twice.
 - [ ] Every file description explains behavior, not just a list of mechanisms.
 - [ ] Read the entire summary as an unfamiliar reviewer: actors, fields, outcomes,
       and necessary technical terms are clear, and flow steps are in order.
