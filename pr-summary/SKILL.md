@@ -108,11 +108,18 @@ Use this format when opening a PR, writing its description, or summarizing an ex
   - Outside commitments: a new provider or dependency, a pinned API version, or member
     data sent to or kept by another company.
   - Work left for people: a step staff must do by hand, or a setting that never expires.
-- When `.context/critical-choices.md` has logged choices, add `### Critical choices`
-  before `### Docs`: one GitHub task checkbox per logged line, in plain words, with
-  what was decided, why, and what it costs if wrong, so the reviewer can check off
-  each one. List every logged choice and add none.
-  Omit the section when the file does not exist or is empty.
+- When `.context/critical-choices.md` has logged choices, add two sections before
+  `### Docs`, critical first. Put every logged choice in exactly one of them and add
+  none. Each is one GitHub task checkbox in plain words: what was decided, why, and
+  what it costs if wrong, so the reviewer can check off each one.
+  - `### Critical Choices`: a wrong pick can lose a real event or member data, break
+    live code, or is hard to change after merge. Every path that refuses or locks out
+    a member (fail closed) goes here too. Usually 0 to 2.
+  - `### Other Routine Choices`: every other logged choice, such as names, code
+    placement, values copied from the plan, and log details.
+  - Use the file's own split when it has one, such as a "Routine notes" list. Else
+    sort each choice by the test above.
+  - Omit a section with no choices. Omit both when the file does not exist or is empty.
 - Put the other documentation changes in their own `### Docs` section. Do not repeat a
   file from the Must review group. Omit the section when no file is left.
 - End with `## Test plan`. Describe covered behavior and recorded results without
@@ -194,7 +201,11 @@ Short on time? Read `[riskiest file]`, then `[next riskiest file]`. Mistakes the
 
 - [Short explanation of the behavior, risk, or boundary.]
 
-### Critical choices
+### Critical Choices
+
+- [ ] [What was decided] — [why] — [what it costs if wrong]
+
+### Other Routine Choices
 
 - [ ] [What was decided] — [why] — [what it costs if wrong]
 
@@ -269,9 +280,10 @@ before/after implementation narration, test-file lists, package marker files, an
 - [ ] Read first includes the key model files and every file with a change that is hard
       to change later. Each of those says what is hard to change and why, checked
       against the diff and the full list of types in Format.
-- [ ] Critical choices lists every logged choice from `.context/critical-choices.md`
-      as a task checkbox with its reason and its cost if wrong, or is absent when
-      none is logged.
+- [ ] Every logged choice from `.context/critical-choices.md` is in exactly one of
+      Critical Choices or Other Routine Choices, as a task checkbox with its reason
+      and its cost if wrong. Critical Choices holds only choices that pass its test.
+      Each section is absent when it has no choices.
 - [ ] Other documentation changes have their own section, with no file listed twice.
 - [ ] Every file description explains behavior, not just a list of mechanisms.
 - [ ] Read the entire summary as an unfamiliar reviewer: actors, fields, outcomes,
