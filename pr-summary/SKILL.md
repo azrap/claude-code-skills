@@ -40,10 +40,19 @@ Use this format when opening a PR, writing its description, or summarizing an ex
 
 - Use [Matriarch backend PR #10](https://github.com/MatriarchHealth/matriarch-backend/pull/10)
   as the canonical structure and level of detail.
-- Start `## Summary` with the larger project goal and verified Linear link when
-  applicable, followed by what this PR adds. For HTTP endpoints, name the method,
-  full path, caller, and result. State deferred or inactive wiring accurately.
-- For a stacked PR, add `### Stack` directly after the opening Summary paragraphs:
+- Start `## Summary` with one short paragraph: the larger project goal, the verified
+  Linear link when applicable, and the main rule or outcome.
+- Write the rest of the Summary as short bullets under `###` headings, never as more
+  paragraphs:
+  - Use headings that say what the reader learns, such as `What this PR adds`,
+    `Not in this PR`, or `How values change`. Never start a paragraph with a bold
+    lead-in such as `**Client repos.**`; make it a heading.
+  - One fact per bullet, in one or two short sentences. Use sub-bullets for the parts
+    of one thing, such as a field's type, format, and default.
+  - Put the decision first. Put its reason in its own `Why:` bullet.
+  - For HTTP endpoints, name the method, full path, caller, and result.
+  - Put deferred or inactive work in `### Not in this PR`. Omit it when there is none.
+- For a stacked PR, add `### Stack` directly after the opening Summary paragraph:
   one numbered line per PR in the stack, bottom first, with its link and state, and
   mark this PR. End with the merge and undo order, so the PRs can be reverted together.
   Keep an existing Stack section when GitHub later moves the base to the default
@@ -130,9 +139,17 @@ Use this format when opening a PR, writing its description, or summarizing an ex
 ```markdown
 ## Summary
 
-[Larger project goal and verified Linear project link when applicable.]
+[One paragraph: larger project goal, verified Linear project link when applicable, and
+the main rule or outcome.]
 
-[What this PR adds, including endpoint method, path, caller, result, and deferred work.]
+### What this PR adds
+
+- [One part this PR adds, such as an endpoint's method, path, caller, and result.]
+  - [A detail of that part.]
+
+### Not in this PR
+
+- [Deferred or inactive work.]
 
 ### Stack
 
@@ -261,6 +278,8 @@ before/after implementation narration, test-file lists, package marker files, an
 
 - [ ] Summary starts with the larger goal and verified Linear project link when applicable.
 - [ ] Summary states what this diff adds, not just what the project will do.
+- [ ] After the opening paragraph, the Summary is short bullets under `###` headings:
+      no other paragraphs, no bold lead-ins, and deferred work in `Not in this PR`.
 - [ ] A stacked PR has a Stack section that links every PR in the stack, bottom first,
       marks this PR, and gives the merge and undo order. Other PRs have no Stack section.
 - [ ] Each added or changed HTTP endpoint has its method and full path stated.
